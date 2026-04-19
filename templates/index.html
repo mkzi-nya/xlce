@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>相册</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar expanded">
+      <div class="sidebar-head">
+        <div class="brand">相册</div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="关闭侧栏">✕</button>
+      </div>
+
+      <div class="sidebar-section compact-row">
+        <label class="toggle-row slim">
+          <span>显示子目录</span>
+          <input id="showChildrenToggle" type="checkbox" checked>
+        </label>
+      </div>
+
+      <div class="sidebar-section compact-row">
+        <div class="section-title inline">列数</div>
+        <input id="columnsRange" type="range" min="2" max="8" step="1" value="4">
+      </div>
+
+      <div class="sidebar-section compact-row sort-stack">
+        <div class="section-title inline">排序方式</div>
+        <select id="sortKeySelect">
+          <option value="name">A-Z</option>
+          <option value="time">时间</option>
+        </select>
+        <select id="sortDirSelect">
+          <option value="asc">正序</option>
+          <option value="desc">逆序</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section compact-row">
+        <button id="lanShareBtn" class="album-btn slim lan-share-btn hidden">局域网分享</button>
+      </div>
+
+      <div class="sidebar-group-card">
+        <div class="sidebar-group-title">外部相册</div>
+        <div id="externalAlbumList" class="album-list"></div>
+      </div>
+
+      <div class="sidebar-group-card">
+        <div class="sidebar-group-title">内部相册</div>
+        <div id="internalAlbumList" class="album-list"></div>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <main class="main-area">
+      <header class="topbar compact-topbar">
+        <div class="topbar-left">
+          <button id="menuBtn" class="icon-btn mobile-only" aria-label="打开侧栏">☰</button>
+          <button id="desktopSidebarBtn" class="icon-btn desktop-only" aria-label="切换侧栏">☰</button>
+          <div class="title-wrap">
+            <div id="pageTitle" class="page-title">相册</div>
+            <div id="statusLine" class="status-line"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-wrap">
+            <input id="searchInput" type="search" placeholder="搜索">
+          </div>
+        </div>
+      </header>
+
+      <section class="hero minimal-hero">
+        <div id="breadcrumb" class="breadcrumb"></div>
+      </section>
+
+      <section id="gridWrap" class="grid-wrap">
+        <div id="grid" class="media-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="viewer" class="viewer-dialog fullscreen-viewer">
+    <div class="viewer-full">
+      <div class="viewer-overlay-top">
+        <button id="backFromViewer" class="icon-btn viewer-nav-btn">←</button>
+        <div class="viewer-title-wrap">
+          <div id="viewerTitle" class="viewer-title"></div>
+          <div id="viewerSub" class="viewer-sub"></div>
+        </div>
+      </div>
+
+      <div id="viewerMedia" class="viewer-media full"></div>
+
+      <div class="viewer-bottom-sheet">
+        <div class="viewer-actions single-row-actions four-actions">
+          <button id="infoBtn" class="action-btn">信息</button>
+          <button id="convertBtn" class="action-btn">转换</button>
+          <button id="transferBtn" class="action-btn">导出</button>
+          <button id="deleteBtn" class="action-btn danger">删除</button>
+        </div>
+
+        <div class="format-row">
+          <label for="outputFormat">输出格式</label>
+          <select id="outputFormat"></select>
+        </div>
+
+        <div id="videoCodecRow" class="format-row hidden">
+          <label for="videoCodec">视频编码</label>
+          <select id="videoCodec"></select>
+        </div>
+
+        <div id="transferTargetRow" class="format-row hidden">
+          <label for="importTarget">内部目标目录</label>
+          <select id="importTarget"></select>
+        </div>
+
+        <div id="jobPanel" class="job-panel hidden">
+          <div class="job-head">
+            <span id="jobLabel">处理中</span>
+            <span id="jobPercent">0%</span>
+          </div>
+          <div class="job-bar"><div id="jobBarInner" class="job-bar-inner"></div></div>
+        </div>
+
+        <div id="infoPanel" class="info-panel hidden">
+          <pre id="infoBox" class="info-box"></pre>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="convertDialog" class="sheet-dialog">
+    <div class="sheet-panel" id="convertDialogPanel">
+      <div class="sheet-head">
+        <div class="sheet-title">转换</div>
+        <button id="closeConvertBtn" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <div id="convertPreview" class="convert-preview hidden"></div>
+
+      <div id="convertJobPanel" class="job-panel">
+        <div class="job-head">
+          <span id="convertJobLabel">转换中</span>
+          <span id="convertJobPercent">0%</span>
+        </div>
+        <div class="job-bar"><div id="convertJobBarInner" class="job-bar-inner"></div></div>
+      </div>
+
+      <div class="format-row">
+        <label>输出文件</label>
+        <div id="convertResult" class="result-box">准备中</div>
+      </div>
+
+      <div id="convertActions" class="dialog-actions hidden split-actions">
+        <button id="shareConvertedBtn" class="action-btn" type="button">分享</button>
+        <button id="downloadConvertedBtn" class="action-btn" type="button">下载</button>
+      </div>
+    </div>
+  </dialog>
+
+
+  <dialog id="lanShareDialog" class="sheet-dialog">
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <div class="sheet-title">局域网分享</div>
+        <button id="closeLanShareBtn" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <label class="toggle-row slim modal-toggle-row">
+        <span>启用局域网访问</span>
+        <input id="lanShareEnabled" type="checkbox">
+      </label>
+
+      <div class="lan-share-all-row">
+        <label class="check-row">
+          <input id="lanShareAll" type="checkbox" checked>
+          <span>全部</span>
+        </label>
+      </div>
+
+      <div id="lanShareAlbumChecks" class="lan-share-checks"></div>
+
+      <div id="lanShareUrlWrap" class="format-row hidden">
+        <label>局域网链接</label>
+        <div class="copy-row">
+          <input id="lanShareUrl" type="text" readonly>
+          <button id="copyLanShareUrlBtn" class="action-btn" type="button">复制</button>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="saveLanShareBtn" class="action-btn" type="button">保存</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
